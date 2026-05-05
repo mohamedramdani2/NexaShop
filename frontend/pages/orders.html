@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders — NexaShop</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="navbar">
+  <div class="container">
+    <div class="navbar__inner">
+      <a href="../index.html" class="navbar__logo"><div class="navbar__logo-icon">N</div>Nexa<span>Shop</span></a>
+      <nav class="navbar__nav" id="main-nav">
+        <a href="../index.html" class="navbar__link">Home</a>
+        <a href="../pages/orders.html" class="navbar__link active">My Orders</a>
+        <a href="../pages/login.html" class="navbar__link" id="nav-login">Login</a>
+        <a href="../pages/register.html" class="navbar__link" id="nav-register">Register</a>
+        <span class="navbar__link" id="nav-user" style="display:none;color:var(--color-primary)"></span>
+        <button class="btn btn-ghost btn--sm" id="nav-logout" style="display:none">Logout</button>
+      </nav>
+      <div class="navbar__actions">
+        <a href="../pages/cart.html" class="cart-btn">🛒<span class="cart-count" style="display:none">0</span></a>
+        <button class="theme-toggle" data-theme-toggle aria-label="Toggle theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="navbar__mobile-toggle" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="container container--default">
+    <div class="page-header">
+      <h1 class="page-header__title">My Orders</h1>
+      <p class="page-header__subtitle">Track your purchase history</p>
+    </div>
+    <div id="orders-body"></div>
+  </div>
+</main>
+<script src="../js/config.js"></script>
+<script src="../js/cart.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+  async function loadOrders() {
+    const body = document.getElementById('orders-body');
+    if (!authState.isLoggedIn()) {
+      body.innerHTML = `<div class="alert alert-info">Please <a href="../pages/login.html" class="auth-link">log in</a> to see your orders.</div>`;
+      return;
+    }
+    body.innerHTML = `<div class="empty-state"><div class="empty-state__icon">⏳</div><p>Loading orders…</p></div>`;
+    try {
+      const data = await apiFetch('/orders');
+      const orders = data.orders;
+      if (!orders.length) {
+        body.innerHTML = `<div class="empty-state">
+          <div class="empty-state__icon">📦</div>
+          <h3 class="empty-state__title">No orders yet</h3>
+          <p>Start shopping to see your orders here!</p>
+          <a href="../index.html" class="btn btn-cta">Shop Now</a>
+        </div>`;
+        return;
+      }
+      body.innerHTML = orders.map(order => `
+        <div class="order-card">
+          <div class="order-card__header">
+            <div>
+              <h3 style="font-family:var(--font-display);font-weight:700">Order #${order.id}</h3>
+              <p style="font-size:var(--text-xs);color:var(--color-text-muted);margin-top:var(--space-1)">
+                ${new Date(order.created_at).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}
+              </p>
+            </div>
+            <div style="display:flex;align-items:center;gap:var(--space-4)">
+              <span class="order-badge ${order.status}">${order.status}</span>
+              <span style="font-family:var(--font-display);font-size:var(--text-lg);font-weight:700;color:var(--color-cta)">${formatPrice(order.total)}</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:var(--space-3);flex-wrap:wrap;">
+            ${(order.items||[]).map(item=>`
+              <div style="display:flex;align-items:center;gap:var(--space-2);background:var(--color-surface-2);border-radius:var(--radius-md);padding:var(--space-2) var(--space-3);">
+                <img src="${item.image}" alt="${item.name}" width="36" height="36"
+                     style="border-radius:var(--radius-sm);object-fit:cover;"
+                     onerror="this.src='https://picsum.photos/seed/${item.product_id}/36/36'">
+                <span style="font-size:var(--text-sm)">${item.name} × ${item.quantity}</span>
+              </div>`).join('')}
+          </div>
+          <div style="margin-top:var(--space-4);padding-top:var(--space-4);border-top:1px solid var(--color-divider);font-size:var(--text-sm);color:var(--color-text-muted)">
+            📍 ${order.address} &nbsp;|&nbsp; 📞 ${order.phone}
+          </div>
+        </div>`).join('');
+    } catch(err) {
+      body.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+    }
+  }
+  loadOrders();
+</script>
+</body>
+</html>

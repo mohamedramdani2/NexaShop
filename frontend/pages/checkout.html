@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — NexaShop</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="navbar">
+  <div class="container">
+    <div class="navbar__inner">
+      <a href="../index.html" class="navbar__logo"><div class="navbar__logo-icon">N</div>Nexa<span>Shop</span></a>
+      <nav class="navbar__nav" id="main-nav">
+        <a href="../index.html" class="navbar__link">Home</a>
+        <a href="../pages/cart.html" class="navbar__link">Cart</a>
+        <a href="../pages/login.html" class="navbar__link" id="nav-login">Login</a>
+        <a href="../pages/register.html" class="navbar__link" id="nav-register">Register</a>
+        <span class="navbar__link" id="nav-user" style="display:none;color:var(--color-primary)"></span>
+        <button class="btn btn-ghost btn--sm" id="nav-logout" style="display:none">Logout</button>
+      </nav>
+      <div class="navbar__actions">
+        <a href="../pages/cart.html" class="cart-btn">🛒<span class="cart-count" style="display:none">0</span></a>
+        <button class="theme-toggle" data-theme-toggle aria-label="Toggle theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="navbar__mobile-toggle" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="container">
+    <div id="checkout-main">
+      <div class="page-header">
+        <h1 class="page-header__title">Checkout</h1>
+        <p class="page-header__subtitle">Complete your order</p>
+      </div>
+      <div id="auth-warning" class="alert alert-info" style="display:none">
+        ⚠️ You must be <a href="../pages/login.html" class="auth-link">logged in</a> to place an order.
+      </div>
+      <div class="checkout-layout">
+        <div class="checkout-card">
+          <h2 class="checkout-card__title">Delivery Information</h2>
+          <div id="checkout-alert" style="display:none"></div>
+          <form id="checkout-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="c-name">Full Name</label>
+              <input class="form-input" id="c-name" type="text" placeholder="Mohamed Ramdani">
+              <span class="form-error" id="c-name-error"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="c-phone">Phone Number</label>
+              <input class="form-input" id="c-phone" type="tel" placeholder="+213 XX XX XX XX">
+              <span class="form-error" id="c-phone-error"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="c-address">Delivery Address</label>
+              <textarea class="form-input" id="c-address" placeholder="Street, City, Wilaya"></textarea>
+              <span class="form-error" id="c-address-error"></span>
+            </div>
+            <div class="alert alert-info">🔒 Demo mode — no real payment is processed.</div>
+            <button type="submit" class="btn btn-cta btn--full btn--lg" style="margin-top:var(--space-6)">Place Order →</button>
+          </form>
+        </div>
+        <div class="cart-summary">
+          <h2 class="cart-summary__title">Your Items</h2>
+          <div id="checkout-items"></div>
+          <div class="cart-summary__row total" style="margin-top:var(--space-4)">
+            <span>Total</span><span id="checkout-total">$0.00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="order-success" style="display:none" class="success-page">
+      <div class="success-icon">✓</div>
+      <h2 style="font-family:var(--font-display);font-size:var(--text-xl);margin-bottom:var(--space-3)">Order Placed!</h2>
+      <p style="color:var(--color-text-muted);margin-bottom:var(--space-6)">Your order has been received. We'll contact you soon.</p>
+      <div style="display:flex;gap:var(--space-4);flex-wrap:wrap;justify-content:center">
+        <a href="../pages/orders.html" class="btn btn-primary">View My Orders</a>
+        <a href="../index.html" class="btn btn-ghost">Continue Shopping</a>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="../js/config.js"></script>
+<script src="../js/cart.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    function renderSummary() {
+      const items = cart.items;
+      document.getElementById('checkout-items').innerHTML = items.length
+        ? items.map(i => `<div class="cart-summary__row">
+            <span style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${i.product.name} × ${i.quantity}</span>
+            <span>${formatPrice(i.product.price * i.quantity)}</span></div>`).join('')
+        : '<p style="color:var(--color-text-muted);font-size:var(--text-sm)">Cart is empty.</p>';
+      document.getElementById('checkout-total').textContent = formatPrice(cart.total());
+    }
+    renderSummary();
+    if (!authState.isLoggedIn()) document.getElementById('auth-warning').style.display = 'flex';
+
+    document.getElementById('checkout-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      document.querySelectorAll('.form-error').forEach(el => { el.textContent=''; el.classList.remove('visible'); });
+      if (!authState.isLoggedIn()) { document.getElementById('auth-warning').style.display='flex'; return; }
+      if (!cart.items.length) { showA('Cart is empty!','error'); return; }
+      const name    = document.getElementById('c-name').value.trim();
+      const phone   = document.getElementById('c-phone').value.trim();
+      const address = document.getElementById('c-address').value.trim();
+      let ok = true;
+      if (!name)    { fe('c-name-error','Name is required.');    ok=false; }
+      if (!phone)   { fe('c-phone-error','Phone is required.');   ok=false; }
+      if (!address) { fe('c-address-error','Address is required.'); ok=false; }
+      if (!ok) return;
+      const btn = e.target.querySelector('button[type="submit"]');
+      btn.disabled = true; btn.textContent = 'Placing order…';
+      try {
+        await apiFetch('/orders', { method:'POST', body:JSON.stringify({
+          name, phone, address,
+          items: cart.items.map(i => ({ product_id: i.product.id, quantity: i.quantity }))
+        })});
+        cart.clear();
+        document.getElementById('checkout-main').style.display = 'none';
+        document.getElementById('order-success').style.display = 'flex';
+      } catch(err) {
+        showA(err.message,'error');
+        btn.disabled=false; btn.textContent='Place Order →';
+      }
+    });
+
+    function fe(id,msg){ const el=document.getElementById(id); if(el){el.textContent=msg;el.classList.add('visible');} }
+    function showA(msg,type){ const el=document.getElementById('checkout-alert'); el.textContent=msg; el.className='alert alert-'+type; el.style.display='flex'; }
+  });
+</script>
+</body>
+</html>

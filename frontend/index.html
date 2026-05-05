@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexaShop — Bold Tech & Fashion Store</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="navbar">
+  <div class="container">
+    <div class="navbar__inner">
+      <a href="index.html" class="navbar__logo">
+        <div class="navbar__logo-icon">N</div>Nexa<span>Shop</span>
+      </a>
+      <nav class="navbar__nav" id="main-nav">
+        <a href="index.html" class="navbar__link active">Home</a>
+        <a href="pages/orders.html" class="navbar__link">My Orders</a>
+        <a href="pages/login.html" class="navbar__link" id="nav-login">Login</a>
+        <a href="pages/register.html" class="navbar__link" id="nav-register">Register</a>
+        <span class="navbar__link" id="nav-user" style="display:none;color:var(--color-primary)"></span>
+        <button class="btn btn-ghost btn--sm" id="nav-logout" style="display:none">Logout</button>
+      </nav>
+      <div class="navbar__actions">
+        <a href="pages/cart.html" class="cart-btn">
+          🛒 <span>Cart</span>
+          <span class="cart-count" style="display:none">0</span>
+        </a>
+        <button class="theme-toggle" data-theme-toggle aria-label="Toggle theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="navbar__mobile-toggle" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <div class="hero__content">
+      <div class="hero__eyebrow">⚡ New Arrivals 2025</div>
+      <h1 class="hero__title">
+        Shop the <span class="accent">Future</span><br>
+        Dress <span class="accent-cta">Bold.</span>
+      </h1>
+      <p class="hero__desc">Premium clothes, flagship phones, and powerhouse PCs — all in one place. Real products, real prices, real fast shipping.</p>
+      <div class="hero__actions">
+        <button class="btn btn-cta btn--lg" onclick="document.getElementById('products-section').scrollIntoView({behavior:'smooth'})">Shop Now →</button>
+        <a href="pages/register.html" class="btn btn-outline btn--lg">Create Account</a>
+      </div>
+      <div class="hero__stats">
+        <div><div class="hero__stat-number">16+</div><div class="hero__stat-label">Products</div></div>
+        <div><div class="hero__stat-number">3</div><div class="hero__stat-label">Categories</div></div>
+        <div><div class="hero__stat-number">100%</div><div class="hero__stat-label">Secure Checkout</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="products-section">
+  <div class="container">
+    <div class="section__header">
+      <h2 class="section__title">All <span class="accent">Products</span></h2>
+      <div style="display:flex;gap:var(--space-4);flex-wrap:wrap;align-items:center;">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input class="search-input" id="search-input" type="text" placeholder="Search products…">
+        </div>
+      </div>
+    </div>
+    <div class="category-tabs" id="category-tabs" style="margin-bottom:var(--space-8);">
+      <button class="category-tab active" data-cat="">All</button>
+      <button class="category-tab" data-cat="clothes">👕 Clothes</button>
+      <button class="category-tab" data-cat="phones">📱 Phones</button>
+      <button class="category-tab" data-cat="pcs">💻 PCs</button>
+    </div>
+    <div class="products-grid" id="products-grid"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer__grid">
+      <div>
+        <div class="navbar__logo" style="margin-bottom:var(--space-3);">
+          <div class="navbar__logo-icon">N</div>Nexa<span style="color:var(--color-primary)">Shop</span>
+        </div>
+        <p class="footer__brand-desc">The boldest e-commerce store for tech lovers and fashion enthusiasts. Fast. Secure. Reliable.</p>
+      </div>
+      <div>
+        <p class="footer__heading">Shop</p>
+        <a href="?cat=clothes" class="footer__link">Clothes</a>
+        <a href="?cat=phones" class="footer__link">Phones</a>
+        <a href="?cat=pcs" class="footer__link">PCs</a>
+      </div>
+      <div>
+        <p class="footer__heading">Account</p>
+        <a href="pages/login.html" class="footer__link">Login</a>
+        <a href="pages/register.html" class="footer__link">Register</a>
+        <a href="pages/orders.html" class="footer__link">My Orders</a>
+      </div>
+      <div>
+        <p class="footer__heading">Cart</p>
+        <a href="pages/cart.html" class="footer__link">View Cart</a>
+        <a href="pages/checkout.html" class="footer__link">Checkout</a>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2025 NexaShop. All rights reserved.</span>
+      <span>Built with Node.js + PostgreSQL</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/ui.js"></script>
+<script>
+  let allProducts = [];
+  let activeCategory = new URLSearchParams(location.search).get('cat') || '';
+  let searchQuery = '';
+
+  document.querySelectorAll('.category-tab').forEach(btn => {
+    if (btn.dataset.cat === activeCategory) { btn.classList.add('active'); }
+    else btn.classList.remove('active');
+    btn.addEventListener('click', () => {
+      activeCategory = btn.dataset.cat;
+      document.querySelectorAll('.category-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderFiltered();
+    });
+  });
+
+  document.getElementById('search-input').addEventListener('input', e => {
+    searchQuery = e.target.value.toLowerCase().trim();
+    renderFiltered();
+  });
+
+  function renderFiltered() {
+    const grid = document.getElementById('products-grid');
+    let filtered = allProducts;
+    if (activeCategory) filtered = filtered.filter(p => p.category === activeCategory);
+    if (searchQuery)    filtered = filtered.filter(p =>
+      p.name.toLowerCase().includes(searchQuery) || p.description.toLowerCase().includes(searchQuery));
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+        <div class="empty-state__icon">🔍</div>
+        <h3 class="empty-state__title">No products found</h3>
+        <p>Try a different search term or category.</p>
+      </div>`;
+      return;
+    }
+    grid.innerHTML = filtered.map(renderProductCard).join('');
+  }
+
+  function goToProduct(id) { window.location.href = `pages/product.html#${id}`; }
+
+  async function loadProducts() {
+    const grid = document.getElementById('products-grid');
+    renderSkeletons(grid, 6);
+    try {
+      const data = await apiFetch('/products');
+      allProducts = data.products;
+      renderFiltered();
+    } catch (err) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+        <div class="empty-state__icon">⚠️</div>
+        <h3 class="empty-state__title">Could not load products</h3>
+        <p>${err.message}</p>
+        <button class="btn btn-primary" onclick="loadProducts()">Try Again</button>
+      </div>`;
+    }
+  }
+
+  loadProducts();
+</script>
+</body>
+</html>
